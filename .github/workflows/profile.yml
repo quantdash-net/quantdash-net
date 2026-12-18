@@ -16,6 +16,12 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B -m unittest
+      - name: Verify writer on manual runs without changing any repository
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PROFILE_ACTIONS_TOKEN: ${{ github.token }}
+          SUMMARY_WRITE_TOKEN: ${{ secrets.PROFILE_SUMMARY_WRITER }}
+        run: python3 -B verify_writer.py
       - name: Identify projects without local summary maintenance
         run: python3 -B discover.py
         env:

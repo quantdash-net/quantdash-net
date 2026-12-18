@@ -7,6 +7,7 @@ OLD = "标题\n<!-- profile-summary: 行情下载 -->\n"
 NAME = "quantdash-net/example"
 REPO = dict(
     id=1,
+    owner={"login": "quantdash-net"},
     full_name=NAME,
     name="example",
     default_branch="main",
@@ -134,3 +135,81 @@ class Discovery(unittest.TestCase):
             discover.discover()
             discover.discover()
             run.assert_called_once_with(NAME)
+
+    def test_discover_write_render_repeat(self):
+        import discover
+        import sync_profile
+        import os
+        from urllib.parse import urlparse
+        import json
+        import io
+
+        writes = []
+        doc = dict(
+            path="README.md",
+            type="file",
+            encoding="base64",
+            sha="abc",
+            content=base64.b64encode(b"# Demo\n").decode(),
+        )
+
+        def server(req, timeout):
+            path = urlparse(req.full_url).path
+            writer = req.get_header("Authorization") == "Bearer fixture-write"
+            if req.get_method() == "PUT":
+                self.assertTrue(writer)
+                self.assertEqual(path, "/repos/" + NAME + "/contents/README.md")
+                data = json.loads(req.data)
+                self.assertEqual(data["sha"], doc["sha"])
+                self.assertEqual(data["branch"], "main")
+                doc.update(content=data["content"], sha="def")
+                writes.append(path)
+                result = {}
+            else:
+                self.assertFalse(writer)
+                if path.startswith("/users/"):
+                    result = [
+                        dict(
+                            REPO,
+                            private=True,
+                            visibility="private",
+                            name="other",
+                            full_name="quantdash-net/other",
+                        ),
+                        REPO,
+                    ]
+                else:
+                    prefix = "/repos/" + NAME
+                    self.assertTrue(path.startswith(prefix))
+                    result = {
+                        "": REPO,
+                        "/contents/.github/workflows/summary.yml": None,
+                        "/branches/main": HEAD,
+                        "/readme": doc,
+                        "/commits": [],
+                        "/releases/latest": None,
+                    }[path[len(prefix) :]]
+            return io.BytesIO(json.dumps(result).encode())
+
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "SUMMARY_WRITE_TOKEN": "fixture-write",
+                    "PROFILE_ACTIONS_TOKEN": "fixture-read",
+                },
+            ),
+            patch("urllib.request.build_opener") as opener,
+            patch("builtins.print"),
+        ):
+            opener.return_value.open.side_effect = server
+            discover.discover()
+            discover.discover()
+            profile = sync_profile.render(sync_profile.START + sync_profile.END)
+        self.assertEqual(len(writes), 1)
+        self.assertIn(
+            "<!-- profile-summary: 多市场数据导出 -->",
+            base64.b64decode(doc["content"]).decode(),
+        )
+        self.assertIn("多市场数据导出", profile)
+        self.assertNotIn("quantdash-net/other", profile)
