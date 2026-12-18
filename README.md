@@ -4,6 +4,8 @@
 
 [网站](https://quantdash.net/) · [接口文档](https://docs.quantdash.net/) · [研究博客](https://blog.quantdash.net/) · [量研台](https://quantdash-marketlab.pages.dev/) · [套餐权限](https://quantdash.net/pricing/)
 
+<!-- projects:start -->
+
 | 我要做什么 | 入口 | 第一步 |
 |---|---|---|
 | 学习 SDK | [QuantDash](https://github.com/quantdash-net/QuantDash) | 从单标的日线开始 |
@@ -13,5 +15,7 @@
 | 条件提醒 | [Alerts](https://github.com/quantdash-net/quantdash-alerts) | 在本地试运行到价提醒 |
 | 在 AI 客户端调用行情 | [MCP](https://github.com/quantdash-net/quantdash-mcp) | 配置本地 stdio 工具 |
 | 让 AI 按研究步骤工作 | [Skills](https://github.com/quantdash-net/quantdash-skills) | 导入所需的技能目录 |
+
+<!-- projects:end -->
 
 不在仓库、Issue、聊天或截图中分享密钥。开源示例不授予行情转售、公开分发或其他商业许可。研究工具不自动下单。

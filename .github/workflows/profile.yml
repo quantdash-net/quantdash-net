@@ -1,0 +1,31 @@
+name: Sync public project directory
+on:
+  schedule:
+    - cron: '37 0 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: public-profile
+jobs:
+  sync:
+    if: github.repository == 'quantdash-net/quantdash-net' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest
+      - run: python3 -B sync_profile.py
+      - name: Publish only changed navigation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- README.md && exit 0
+          git diff --check -- README.md
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- README.md
+          git commit -m "Refresh public QuantDash navigation" -- README.md
+          git push origin HEAD:main

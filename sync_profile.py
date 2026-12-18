@@ -1,0 +1,200 @@
+"""Generate only the managed public project directory in the profile README."""
+
+import base64
+import json
+import re
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+OWNER = "quantdash-net"
+START = "<!-- projects:start -->"
+END = "<!-- projects:end -->"
+GUIDE = {
+    "quantdash": ("QuantDash", "学习 SDK", "从单标的日线开始"),
+    "quantdash-akshare-adapter": (
+        "适配器",
+        "迁移 AKShare",
+        "用 `quantdash-migrate scan` 检查脚本",
+    ),
+    "quantdash-datahub": (
+        "DataHub",
+        "下载本地数据",
+        "用 `python hub.py --demo` 建立 SQLite",
+    ),
+    "quantdash-toolkit": (
+        "Toolkit",
+        "比较、筛选、研究",
+        "用 `python toolkit.py report` 获取模拟报告",
+    ),
+    "quantdash-alerts": ("Alerts", "条件提醒", "在本地试运行到价提醒"),
+    "quantdash-mcp": ("MCP", "在 AI 客户端调用行情", "配置本地 stdio 工具"),
+    "quantdash-skills": ("Skills", "让 AI 按研究步骤工作", "导入所需的技能目录"),
+    "blog": ("Blog", "阅读研究案例", "浏览[研究博客](https://blog.quantdash.net/)"),
+}
+TABLES = {
+    "quantdash-mcp": ("试着问", "个工具"),
+    "quantdash-toolkit": ("命令参数", "个工具"),
+    "quantdash-skills": ("技能", "个技能"),
+}
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def get(path, optional=False):
+    request = urllib.request.Request(
+        "https://api.github.com/" + path,
+        headers={
+            "User-Agent": "QuantDash-public-directory",
+            "Cache-Control": "no-cache",
+        },
+    )
+    try:
+        with urllib.request.build_opener(NoRedirect).open(
+            request, timeout=25
+        ) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        if optional and error.code in (404, 409):
+            return None
+        raise
+
+
+def projects():
+    found = {}
+    page = 1
+    while True:
+        rows = get(
+            f"users/{OWNER}/repos?type=owner&sort=full_name&per_page=100&page={page}"
+        )
+        if not isinstance(rows, list):
+            raise ValueError("Invalid repository list")
+        for repo in rows:
+            if (
+                repo["private"] is not False
+                or repo["visibility"] != "public"
+                or repo["owner"]["login"].lower() != OWNER
+            ):
+                continue
+            name = repo["name"]
+            if not re.fullmatch(r"[a-zA-Z0-9._-]+", name) or name in (".", ".."):
+                raise ValueError("Invalid repository name")
+            if name.lower() != OWNER:
+                found[name.lower()] = repo
+        if len(rows) < 100:
+            return found
+        page += 1
+
+
+def plain(text):
+    text = re.sub(r"https?://\S+", "", text or "")
+    text = re.sub(r"[^\w\u4e00-\u9fff ，、。！？：；（）+-]", " ", text)
+    text = " ".join(text.split()).strip(" -")
+    return text if len(text) <= 42 else text[:41] + "…"
+
+
+def feature(key, readme, description):
+    match = re.search(r"^<!-- profile-summary: (.+?) -->$", readme, re.M)
+    if match and plain(match[1]):
+        return plain(match[1])
+    if key in TABLES:
+        header, unit = TABLES[key]
+        lines = readme.splitlines()
+        for i, line in enumerate(lines):
+            if line.startswith("| " + header + " |"):
+                count = 0
+                for row in lines[i + 2 :]:
+                    if not row.startswith("|"):
+                        break
+                    count += 1
+                if count:
+                    return f"{count} {unit}"
+    return "" if key in GUIDE else plain(description) or "了解项目"
+
+
+def row(key, repo):
+    name = repo["name"]
+    url = f"https://github.com/{OWNER}/{name}"
+    path = f"repos/{OWNER}/{name}/"
+    doc = get(path + "readme", True)
+    readme = base64.b64decode(doc["content"]).decode("utf8", "replace") if doc else ""
+    label, goal, first = GUIDE.get(
+        key, (name, "了解项目", "查看 README" if doc else "查看仓库")
+    )
+    summary = feature(key, readme, repo.get("description"))
+    if summary:
+        goal = (
+            f"{goal}（{summary}）"
+            if key in TABLES and summary[0].isdigit()
+            else summary
+        )
+    if repo.get("archived"):
+        goal = "已归档 · " + goal
+    release = get(path + "releases/latest", True)
+    recent = get(path + "commits?per_page=20", True) or []
+    updates = []
+    if release and not release["draft"] and not release["prerelease"]:
+        version = re.sub(r"[^a-zA-Z0-9._+-]", "", release["tag_name"])[:24] or "正式版"
+        if version:
+            updates.append(f"[{version}]({url}/releases/latest)")
+    for commit in recent:
+        title = commit["commit"]["message"].split("\n")[0]
+        change = re.match(
+            r"^(?:feat(?:ure)?(?:\([^)]*\))?!?[:：]|新增|新功能[:：]|Add )\s*(.+)",
+            title,
+            re.I,
+        )
+        if change and plain(change[1]) and re.fullmatch("[a-f0-9]{40}", commit["sha"]):
+            caption = plain(change[1])
+            if not re.search("[一-龥]", caption):
+                caption = "功能变更"
+            updates.append(f"[{caption}]({url}/commit/{commit['sha']})")
+            break
+    if recent:
+        date = recent[0]["commit"]["committer"]["date"][:10]
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            updates.insert(0, f"[{date}]({url}/commits/)")
+    return f"| {goal} | [{label}]({url}) | {first} | {' · '.join(updates) or '—'} |"
+
+
+def render(original):
+    if (
+        original.count(START) != 1
+        or original.count(END) != 1
+        or original.index(START) > original.index(END)
+    ):
+        raise ValueError("Check project markers")
+    before = projects()
+    lines = [
+        "| 我要做什么 | 入口 | 第一步 | 最近提交与更新 |",
+        "|---|---|---|---|",
+    ]
+    for key in dict.fromkeys([*GUIDE, *sorted(before)]):
+        if key in before:
+            lines.append(row(key, before[key]))
+    after = projects()
+    if {k: v["id"] for k, v in before.items()} != {
+        k: v["id"] for k, v in after.items()
+    }:
+        raise ValueError("Public projects changed during sync. Retry.")
+    return (
+        original.split(START)[0]
+        + START
+        + "\n\n"
+        + "\n".join(lines)
+        + "\n\n"
+        + END
+        + original.split(END)[1]
+    )
+
+
+if __name__ == "__main__":
+    path = Path(__file__).with_name("README.md")
+    original = path.read_text()
+    result = render(original)
+    if result != original:
+        path.write_text(result)
+    print("Directory updated" if result != original else "No change")
