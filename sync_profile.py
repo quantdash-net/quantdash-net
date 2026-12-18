@@ -1,5 +1,6 @@
 """Generate only the managed public project directory in the profile README."""
 
+import summary as maintenance
 import base64
 import json
 import os
@@ -101,18 +102,18 @@ def projects():
         page += 1
 
 
-def plain(text):
+def plain(text, limit=42):
     text = re.sub(r"https?://\S+", "", text or "")
     text = re.sub(r"[^\w\u4e00-\u9fff ，、。！？：；（）+-]", " ", text)
     text = " ".join(text.split()).strip(" -")
-    return text if len(text) <= 42 else text[:41] + "…"
+    return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
 def feature(key, readme, description):
-    match = re.search(r"^<!-- profile-summary: (.+?) -->$", readme, re.M)
+    match = maintenance.MARK.search(readme)
     if match and plain(match[1]):
-        return plain(match[1])
-    return "" if key in GUIDE else plain(description) or "了解项目"
+        return plain(match[1], 64)
+    return "" if key in GUIDE else maintenance.intro(readme, description) or "了解项目"
 
 
 def count_entries(key, readme):
