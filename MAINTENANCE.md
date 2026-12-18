@@ -10,6 +10,6 @@
 <!-- profile-summary: 下载日线并增量写入 SQLite -->
 ```
 
-标记优先于默认文字。没有标记时，MCP、Skills、Toolkit 从 README 对应表格统计条目。其他已有项目沿用 sync_profile.py 的 GUIDE 入门指引。动态栏链接到最新提交记录、最新正式 Release 和最近 20 条默认分支提交中首条匹配 feat、feature、Add、新增或新功能的记录。日期为最近提交日期，功能链接可以指向更早的提交。没有明确标识的变化不自动推断含义。
+每次调整公开功能、支持的市场或使用范围，都在同一提交中核对并更新 README 顶部的 profile-summary，保留一个标记。只写已实现的能力。标记优先于默认文字。MCP、Skills、Toolkit 在入口下独立显示 README 表格的条目数量，无需在标记中手写数量。其他已有项目沿用 sync_profile.py 的 GUIDE 入门指引。动态栏链接到最新提交记录、最新正式 Release 和最近 20 条默认分支提交中首条匹配 feat、feature、Add、新增或新功能的记录。日期为最近提交日期，功能链接可以指向更早的提交。没有明确标识的变化不自动推断含义。
 
 本地运行 `python3 -B -m unittest` 和 `python3 -B sync_profile.py` 后查看 `git diff README.md`。

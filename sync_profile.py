@@ -11,7 +11,11 @@ OWNER = "quantdash-net"
 START = "<!-- projects:start -->"
 END = "<!-- projects:end -->"
 GUIDE = {
-    "quantdash": ("QuantDash", "学习 SDK", "从单标的日线开始"),
+    "quantdash": (
+        "QuantDash",
+        "用 Python 查询多市场行情快照和复权 K 线",
+        "从单标的日线开始",
+    ),
     "quantdash-akshare-adapter": (
         "适配器",
         "迁移 AKShare",
@@ -30,7 +34,11 @@ GUIDE = {
     "quantdash-alerts": ("Alerts", "条件提醒", "在本地试运行到价提醒"),
     "quantdash-mcp": ("MCP", "在 AI 客户端调用行情", "配置本地 stdio 工具"),
     "quantdash-skills": ("Skills", "让 AI 按研究步骤工作", "导入所需的技能目录"),
-    "blog": ("Blog", "阅读研究案例", "浏览[研究博客](https://blog.quantdash.net/)"),
+    "blog": (
+        "Blog",
+        "阅读行情接口选型、数据质量与回测案例",
+        "浏览[研究博客](https://blog.quantdash.net/)",
+    ),
 }
 TABLES = {
     "quantdash-mcp": ("试着问", "个工具"),
@@ -100,6 +108,10 @@ def feature(key, readme, description):
     match = re.search(r"^<!-- profile-summary: (.+?) -->$", readme, re.M)
     if match and plain(match[1]):
         return plain(match[1])
+    return "" if key in GUIDE else plain(description) or "了解项目"
+
+
+def count_entries(key, readme):
     if key in TABLES:
         header, unit = TABLES[key]
         lines = readme.splitlines()
@@ -112,7 +124,7 @@ def feature(key, readme, description):
                     count += 1
                 if count:
                     return f"{count} {unit}"
-    return "" if key in GUIDE else plain(description) or "了解项目"
+    return ""
 
 
 def row(key, repo):
@@ -125,12 +137,11 @@ def row(key, repo):
         key, (name, "了解项目", "查看 README" if doc else "查看仓库")
     )
     summary = feature(key, readme, repo.get("description"))
-    if summary:
-        goal = (
-            f"{goal}（{summary}）"
-            if key in TABLES and summary[0].isdigit()
-            else summary
-        )
+    goal = summary or goal
+    entry = f"[{label}]({url})"
+    count = count_entries(key, readme)
+    if count:
+        entry += f"<br>{count}"
     if repo.get("archived"):
         goal = "已归档 · " + goal
     release = get(path + "releases/latest", True)
@@ -157,7 +168,7 @@ def row(key, repo):
         date = recent[0]["commit"]["committer"]["date"][:10]
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
             updates.insert(0, f"[{date}]({url}/commits/)")
-    return f"| {goal} | [{label}]({url}) | {first} | {' · '.join(updates) or '—'} |"
+    return f"| {goal} | {entry} | {first} | {' · '.join(updates) or '—'} |"
 
 
 def render(original):

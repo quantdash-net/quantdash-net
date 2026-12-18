@@ -1,5 +1,8 @@
 # QuantDash · 金融数据与量化研究工具
 
+<!-- profile-summary: 自动汇总公开量化项目、入门指引和功能更新 -->
+<!-- 项目功能变更时，同步核对并更新上方的主页简介。 -->
+
 通过 Python SDK、REST API 和本地 AI 工具访问 A 股、ETF、港股、美股行情，先用模拟输入验证流程。真实查询需要个人凭据和对应市场权限。
 
 [网站](https://quantdash.net/) · [接口文档](https://docs.quantdash.net/) · [研究博客](https://blog.quantdash.net/) · [量研台](https://quantdash-marketlab.pages.dev/) · [套餐权限](https://quantdash.net/pricing/)

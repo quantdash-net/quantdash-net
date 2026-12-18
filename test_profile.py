@@ -55,8 +55,8 @@ class Directory(unittest.TestCase):
 
     def test_features(self):
         self.assertEqual(
-            p.feature(
-                "quantdash-mcp", "| 试着问 | 工具 |\n|---|---|\n|问|答|\n|问|答|", None
+            p.count_entries(
+                "quantdash-mcp", "| 试着问 | 工具 |\n|---|---|\n|问|答|\n|问|答|"
             ),
             "2 个工具",
         )
@@ -75,3 +75,14 @@ class Directory(unittest.TestCase):
             line = p.row("new", repo("new"))
             self.assertIn("v1.2", line)
             self.assertIn("增量下载", line)
+
+    def test_summary_and_count_coexist(self):
+        import base64
+
+        doc = "<!-- profile-summary: 查询行情 -->\n| 技能 | 场景 |\n|---|---|\n|A|B|"
+        payload = {"content": base64.b64encode(doc.encode()).decode()}
+        with patch.object(p, "get", side_effect=[payload, None, []]):
+            line = p.row("quantdash-skills", repo("quantdash-skills"))
+        self.assertIn("查询行情", line)
+        self.assertIn("1 个技能", line)
+        self.assertNotIn("profile-summary", line)
