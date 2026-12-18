@@ -2,6 +2,7 @@
 
 import base64
 import json
+import os
 import re
 import urllib.error
 import urllib.request
@@ -60,6 +61,9 @@ def get(path, optional=False):
             "Cache-Control": "no-cache",
         },
     )
+    token = os.getenv("PROFILE_ACTIONS_TOKEN")
+    if token:
+        request.add_unredirected_header("Authorization", "Bearer " + token)
     try:
         with urllib.request.build_opener(NoRedirect).open(
             request, timeout=25

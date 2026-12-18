@@ -17,6 +17,8 @@ jobs:
           persist-credentials: false
       - run: python3 -B -m unittest
       - run: python3 -B sync_profile.py
+        env:
+          PROFILE_ACTIONS_TOKEN: ${{ github.token }}
       - name: Publish only changed navigation
         env:
           GH_TOKEN: ${{ github.token }}
