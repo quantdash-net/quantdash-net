@@ -11,14 +11,14 @@
 
 | 我要做什么 | 入口 | 第一步 | 最近提交与更新 |
 |---|---|---|---|
-| 学习 SDK | [QuantDash](https://github.com/quantdash-net/QuantDash) | 从单标的日线开始 | [2026-10-31](https://github.com/quantdash-net/QuantDash/commits/) · [功能变更](https://github.com/quantdash-net/QuantDash/commit/d2c8e6b8a344c4a89a4d9dcb17734f21cc6c0c44) |
-| 迁移 AKShare | [适配器](https://github.com/quantdash-net/quantdash-akshare-adapter) | 用 `quantdash-migrate scan` 检查脚本 | [2026-12-17](https://github.com/quantdash-net/quantdash-akshare-adapter/commits/) · [功能变更](https://github.com/quantdash-net/quantdash-akshare-adapter/commit/dd5950ccf2e1b39b4ea79936e6f9b47a2b97ba27) |
-| 下载本地数据 | [DataHub](https://github.com/quantdash-net/quantdash-datahub) | 用 `python hub.py --demo` 建立 SQLite | [2026-12-17](https://github.com/quantdash-net/quantdash-datahub/commits/) |
-| 比较、筛选、研究（10 个工具） | [Toolkit](https://github.com/quantdash-net/quantdash-toolkit) | 用 `python toolkit.py report` 获取模拟报告 | [2026-12-17](https://github.com/quantdash-net/quantdash-toolkit/commits/) |
-| 条件提醒 | [Alerts](https://github.com/quantdash-net/quantdash-alerts) | 在本地试运行到价提醒 | [2026-12-16](https://github.com/quantdash-net/quantdash-alerts/commits/) · [功能变更](https://github.com/quantdash-net/quantdash-alerts/commit/820675c0a9bce8d8e44a49fa5f955ced381b19bb) |
-| 在 AI 客户端调用行情（8 个工具） | [MCP](https://github.com/quantdash-net/quantdash-mcp) | 配置本地 stdio 工具 | [2026-12-17](https://github.com/quantdash-net/quantdash-mcp/commits/) |
-| 让 AI 按研究步骤工作（12 个技能） | [Skills](https://github.com/quantdash-net/quantdash-skills) | 导入所需的技能目录 | [2026-12-17](https://github.com/quantdash-net/quantdash-skills/commits/) |
-| 阅读研究案例 | [Blog](https://github.com/quantdash-net/blog) | 浏览[研究博客](https://blog.quantdash.net/) | [2026-11-17](https://github.com/quantdash-net/blog/commits/) |
+| 用 Python 查询多市场行情快照和复权 K 线 | [QuantDash](https://github.com/quantdash-net/QuantDash) | 从单标的日线开始 | [2026-10-31](https://github.com/quantdash-net/QuantDash/commits/) · [功能变更](https://github.com/quantdash-net/QuantDash/commit/d2c8e6b8a344c4a89a4d9dcb17734f21cc6c0c44) |
+| 扫描 AKShare 调用并迁移多市场行情查询 | [适配器](https://github.com/quantdash-net/quantdash-akshare-adapter) | 用 `quantdash-migrate scan` 检查脚本 | [2026-12-18](https://github.com/quantdash-net/quantdash-akshare-adapter/commits/) · [功能变更](https://github.com/quantdash-net/quantdash-akshare-adapter/commit/dd5950ccf2e1b39b4ea79936e6f9b47a2b97ba27) |
+| 批量下载行情到 SQLite，导出 CSV 或 Parquet | [DataHub](https://github.com/quantdash-net/quantdash-datahub) | 用 `python hub.py --demo` 建立 SQLite | [2026-12-18](https://github.com/quantdash-net/quantdash-datahub/commits/) |
+| 筛选盘前标的、计算指标、生成热力图和回测结果 | [Toolkit](https://github.com/quantdash-net/quantdash-toolkit)<br>10 个工具 | 用 `python toolkit.py report` 获取模拟报告 | [2026-12-18](https://github.com/quantdash-net/quantdash-toolkit/commits/) |
+| 监控涨跌、放量和到价，通过微信或飞书等渠道提醒 | [Alerts](https://github.com/quantdash-net/quantdash-alerts) | 在本地试运行到价提醒 | [2026-12-18](https://github.com/quantdash-net/quantdash-alerts/commits/) · [功能变更](https://github.com/quantdash-net/quantdash-alerts/commit/820675c0a9bce8d8e44a49fa5f955ced381b19bb) |
+| 在 AI 客户端查行情、看五档盘口和对比股票 | [MCP](https://github.com/quantdash-net/quantdash-mcp)<br>8 个工具 | 配置本地 stdio 工具 | [2026-12-18](https://github.com/quantdash-net/quantdash-mcp/commits/) |
+| 用 AI 完成选股、行情质检、市场复盘和日报生成 | [Skills](https://github.com/quantdash-net/quantdash-skills)<br>12 个技能 | 导入所需的技能目录 | [2026-12-18](https://github.com/quantdash-net/quantdash-skills/commits/) |
+| 阅读行情接口选型、数据质量与回测案例 | [Blog](https://github.com/quantdash-net/blog) | 浏览[研究博客](https://blog.quantdash.net/) | [2026-11-17](https://github.com/quantdash-net/blog/commits/) |
 
 <!-- projects:end -->
 
