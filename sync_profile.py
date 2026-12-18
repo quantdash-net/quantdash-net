@@ -151,6 +151,23 @@ def row(key, repo):
         goal = "已归档 · " + goal
     release = get(path + "releases/latest", True)
     recent = get(path + "commits?per_page=20", True) or []
+    if (
+        key not in GUIDE
+        and maintenance.MARK.search(readme)
+        and not repo.get("fork")
+        and not repo.get("archived")
+    ):
+
+        def details(sha):
+            if not re.fullmatch("[a-f0-9]{40}", sha):
+                raise ValueError("Invalid revision")
+            return get(path + "commits/" + sha)
+
+        draft, status = maintenance.update(
+            readme, repo.get("description"), recent, details
+        )
+        if status == "updated":
+            goal = feature(key, draft, repo.get("description"))
     updates = []
     if release and not release["draft"] and not release["prerelease"]:
         version = re.sub(r"[^a-zA-Z0-9._+-]", "", release["tag_name"])[:24] or "正式版"

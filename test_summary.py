@@ -103,3 +103,34 @@ class Summary(unittest.TestCase):
         ):
             with self.assertRaises(RuntimeError):
                 s.maintain(NAME)
+
+
+class Discovery(unittest.TestCase):
+    def test_new_project_preview(self):
+        import sync_profile
+
+        doc = dict(content=base64.b64encode("# Demo\n\n分析股票成交量。".encode()))
+        with patch.object(sync_profile, "get", side_effect=[doc, None, []]):
+            self.assertIn(
+                "分析股票成交量",
+                sync_profile.row("example", dict(REPO, description=None)),
+            )
+
+    def test_unmanaged_only(self):
+        import discover
+
+        with (
+            patch.object(
+                discover.sync_profile, "projects", return_value={"example": REPO}
+            ),
+            patch.object(s, "request", side_effect=[{}, None, {"name": "summary.yml"}]),
+            patch.object(s, "maintain", return_value="added") as run,
+            patch("builtins.print"),
+            patch.dict(discover.os.environ, {"SUMMARY_WRITE_TOKEN": ""}),
+        ):
+            discover.discover()
+            run.assert_not_called()
+            discover.os.environ["SUMMARY_WRITE_TOKEN"] = "test"
+            discover.discover()
+            discover.discover()
+            run.assert_called_once_with(NAME)

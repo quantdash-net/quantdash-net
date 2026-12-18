@@ -16,6 +16,11 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B -m unittest
+      - name: Identify projects without local summary maintenance
+        run: python3 -B discover.py
+        env:
+          PROFILE_ACTIONS_TOKEN: ${{ github.token }}
+          SUMMARY_WRITE_TOKEN: ${{ secrets.PROFILE_SUMMARY_WRITER }}
       - run: python3 -B sync_profile.py
         env:
           PROFILE_ACTIONS_TOKEN: ${{ github.token }}
