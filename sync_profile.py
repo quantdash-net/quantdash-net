@@ -21,7 +21,7 @@ GUIDE = {
     "quantdash-akshare-adapter": (
         "适配器",
         "迁移 AKShare",
-        "用 `quantdash-migrate scan` 检查脚本",
+        "[在 Colab 试扫示例，无需 Key](https://colab.research.google.com/github/quantdash-net/quantdash-akshare-adapter/blob/main/examples/akshare-scan.ipynb)",
     ),
     "quantdash-datahub": (
         "DataHub",
@@ -34,8 +34,8 @@ GUIDE = {
         "用 `python toolkit.py report` 获取模拟报告",
     ),
     "quantdash-alerts": ("Alerts", "条件提醒", "在本地试运行到价提醒"),
-    "quantdash-mcp": ("MCP", "在 AI 客户端调用行情", "配置本地 stdio 工具"),
-    "quantdash-skills": ("Skills", "让 AI 按研究步骤工作", "导入所需的技能目录"),
+    "quantdash-mcp": ("MCP", "在 AI 客户端调用行情", "[在 VS Code 中安装](https://github.com/quantdash-net/quantdash-mcp#在-vs-code-中安装)"),
+    "quantdash-skills": ("Skills", "让 AI 按研究步骤工作", "[下载 12 个技能](https://github.com/quantdash-net/quantdash-skills/releases/latest) · [按需安装](https://github.com/quantdash-net/quantdash-skills#用-skills-cli-按需安装)"),
     "blog": (
         "Blog",
         "阅读行情接口选型、数据质量与回测案例",
@@ -143,6 +143,8 @@ def row(key, repo):
     )
     summary = feature(key, readme, repo.get("description"))
     goal = summary or goal
+    if repo.get("fork"):
+        label += " (Fork)"
     entry = f"[{label}]({url})"
     count = count_entries(key, readme)
     if count:
